@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1b2d">
+<title>Escompte Finance Lab | Bordereau d'escompte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --navy:#111d38;--navy2:#1b2b4e;--blue:#4f6ff0;--blue2:#7189ff;--ink:#1b2942;
+ --muted:#75839a;--muted2:#66738a;--line:#e8edf5;--bg:#f5f7fb;--white:#fff;
+ --green:#159b78;--green-bg:#e9f8f2;--orange:#d8913b;--shadow:0 12px 36px rgba(26,43,79,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px "DM Sans",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app-shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:linear-gradient(180deg,#111d38 0%,#172647 100%);color:#fff;padding:27px 18px 20px;display:flex;flex-direction:column;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 9px 42px}
+.brand-mark{width:41px;height:41px;border-radius:13px;background:linear-gradient(145deg,#718bff,#4364e7);display:grid;place-items:center;font:800 18px Manrope;box-shadow:0 8px 20px #4d6ef04a}
+.brand-mark span{color:#aef0dc}
+.brand-name{font:800 12px Manrope;letter-spacing:1.4px}
+.brand-sub{margin-top:4px;font-size:8px;letter-spacing:2.3px;color:#96a6c4}
+.side-caption{font-size:9px;letter-spacing:1.7px;color:#7183a6;font-weight:700;padding:0 12px 13px}
+.nav-link{display:flex;align-items:center;gap:12px;height:45px;padding:0 13px;margin:3px 0;color:#a9b7d0;text-decoration:none;border-radius:10px;font-size:11px;font-weight:600;transition:.2s}
+.nav-link:hover{background:#ffffff0c;color:#fff}
+.nav-link.active{background:linear-gradient(90deg,#344c7a,#263b67);color:white;box-shadow:inset 3px 0 #8298ff}
+.nav-ico{width:18px;text-align:center;font-size:16px;color:#92a7d4}
+.sidebar-bottom{margin-top:auto}
+.side-tip{padding:16px 14px;border-radius:13px;background:#1c2d50;border:1px solid #31466d}
+.side-tip .spark{color:#a7b7ff;font-size:18px;margin-bottom:8px}
+.side-tip strong{font-size:10px}
+.side-tip p{font-size:9px;line-height:1.65;color:#a5b3ca;margin:7px 0 0}
+.side-footer{font-size:8px;letter-spacing:1.1px;line-height:1.8;color:#7384a4;padding:20px 10px 0}
+.side-footer span{color:#a4b2ca;letter-spacing:0}
+.main{margin-left:250px;padding:0 43px 30px;max-width:1850px}
+.topbar{height:72px;border-bottom:1px solid #e8edf4;display:flex;align-items:center;justify-content:space-between}
+.breadcrumb{font-size:10px;color:#8b98ab}
+.breadcrumb span{padding:0 9px;color:#c2cad6}
+.breadcrumb b{color:#34435b;font-weight:700}
+.top-actions{display:flex;align-items:center;gap:13px}
+.engine-state{display:flex;align-items:center;gap:8px;color:#6d7d96;font-size:9px;font-weight:600;background:#fff;padding:8px 11px;border:1px solid var(--line);border-radius:30px}
+.engine-dot{width:7px;height:7px;border-radius:50%;background:#e5a145;box-shadow:0 0 0 3px #e5a1451c}
+.engine-state.ready .engine-dot{background:#20ad83;box-shadow:0 0 0 3px #20ad831c}
+.top-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:#e9edff;color:#4c65cf;font:800 10px Manrope}
+.btn{height:39px;border:0;border-radius:9px;padding:0 15px;font-size:10px;font-weight:700;transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,#617df3,#4564df);color:#fff;box-shadow:0 8px 18px #4c6be72e}
+.btn-primary:hover{box-shadow:0 11px 22px #4c6be740}
+.btn-light{background:#fff;border:1px solid var(--line);color:#53637e}
+.btn-soft{background:#edf1ff;color:#4d66d3}
+.btn-danger{background:#fff0f0;color:#c46b74}
+.hero{margin:27px 0 23px;min-height:220px;border-radius:19px;padding:30px 36px;position:relative;overflow:hidden;background:linear-gradient(110deg,#eaf0ff 0%,#edf2ff 52%,#e4eaff 100%);display:flex;align-items:center;justify-content:space-between}
+.hero:before{content:"";position:absolute;width:420px;height:420px;border:1px solid #cbd6f7;border-radius:50%;right:100px;top:-245px}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #cbd6f7;border-radius:50%;right:145px;bottom:-255px}
+.hero-copy{position:relative;z-index:2;max-width:590px}
+.eyebrow{display:flex;align-items:center;gap:9px;font-size:8px;letter-spacing:1.9px;color:#6379ae;font-weight:800}
+.eyebrow i{width:19px;height:2px;background:#6580ef;border-radius:3px}
+.hero h1{font:800 clamp(30px,3.1vw,40px)/1.12 Manrope;letter-spacing:-1.8px;margin:13px 0 11px;color:#1b2d50}
+.hero h1 em{font-style:normal;color:#4f6fe5}
+.hero p{font-size:11px;line-height:1.75;color:#6a7893;max-width:515px;margin:0}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hero-pills span{font-size:8px;font-weight:700;color:#536b9f;background:#ffffffa6;border:1px solid #d9e2fb;padding:7px 10px;border-radius:30px}
+.hero-visual{position:relative;z-index:2;width:290px;height:170px;display:grid;place-items:center;margin-right:20px}
+.hero-card{position:relative;width:210px;height:138px;background:#fff;border:1px solid #dfe7fa;border-radius:15px;padding:15px 17px;box-shadow:0 22px 44px #3e589b26;transform:rotate(-5deg)}
+.hero-card-top{display:flex;justify-content:space-between;font-size:7px;letter-spacing:1.4px;color:#8c9bb3;font-weight:800}
+.hero-card-bars{margin-top:15px;display:grid;gap:7px}
+.hero-card-bars i{height:4px;width:60%;background:#edf0f7;border-radius:4px}
+.hero-card-bars i:first-child{width:85%}.hero-card-bars i:last-child{width:38%}
+.hero-card-total{font:800 20px Manrope;color:#20365f;margin-top:15px}
+.hero-card-total small{font:700 9px "DM Sans";color:#8191ad}
+.hero-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:5px;color:#8291a8;font-size:7px;letter-spacing:1px;font-weight:800}
+.hero-check{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#e6f8f1;color:#159b78;font-size:11px}
+.hero-orb{position:absolute;width:255px;height:130px;border:1px solid #bfcdf3;border-radius:50%;transform:rotate(-23deg)}
+.hero-orb.two{width:230px;height:110px;transform:rotate(26deg)}
+.hero-spark{position:absolute;top:3px;left:17px;color:#8399ef;font-size:21px}
+.hero-stamp{position:absolute;right:1px;bottom:4px;background:#1c3158;color:#e0e8ff;padding:8px 10px;border-radius:8px;font:800 7px/1.55 Manrope;letter-spacing:1.4px;transform:rotate(8deg);box-shadow:0 8px 18px #203a6b33}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:26px}
+.kpi{background:#fff;border:1px solid #e9edf4;border-radius:13px;padding:15px 16px;box-shadow:0 4px 13px #1d2d4b05;min-width:0}
+.kpi-head{display:flex;align-items:center;justify-content:space-between;color:#8491a5;font-size:8px;font-weight:700;letter-spacing:.5px}
+.kpi-icon{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;background:#eef2ff;color:#5a73df}
+.kpi:nth-child(2) .kpi-icon{background:#fff5e9;color:#d08c3d}
+.kpi:nth-child(3) .kpi-icon{background:#e8f8f2;color:#159b78}
+.kpi:nth-child(4) .kpi-icon{background:#f3efff;color:#8061ca}
+.kpi-value{font:800 19px Manrope;color:#233451;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-value small{font:700 9px "DM Sans";color:#8794a8}
+.kpi-note{font-size:8px;color:#66738a;margin-top:4px}
+.section-title{display:flex;justify-content:space-between;align-items:end;margin:0 0 12px}
+.section-title h2{font:800 16px Manrope;letter-spacing:-.4px;color:#202f49;margin:5px 0 0}
+.section-kicker{font-size:8px;letter-spacing:1.6px;color:#8e9aae;font-weight:800}
+.section-sub{font-size:9px;color:#66738a}
+.content-grid{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:20px;align-items:start}
+.left-stack{min-width:0}
+.panel{background:#fff;border:1px solid #e8edf4;border-radius:14px;box-shadow:0 5px 18px rgba(25,43,76,.035)}
+.panel-pad{padding:19px 20px}
+.settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 13px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label{font-size:9px;color:#64728a;font-weight:700}
+.field input{height:38px;width:100%;min-width:0;border:1px solid #e4e9f1;background:#fbfcfe;border-radius:8px;padding:0 10px;color:#263651;outline:none;font:600 11px "DM Sans";transition:.18s}
+.field input:focus,.effect-input:focus{border-color:#8498ee;box-shadow:0 0 0 3px #637df21c;background:#fff}
+.with-suffix{position:relative}
+.with-suffix input{padding-right:34px}
+.with-suffix b{position:absolute;right:11px;top:12px;font-size:9px;color:#66738a}
+.field-help{font-size:8px;color:#66738a;line-height:1.4}
+.assumption{display:flex;align-items:flex-start;gap:9px;margin-top:16px;padding:10px 11px;border-radius:9px;background:#f5f7ff;border:1px solid #e9edff;font-size:8px;color:#74819b;line-height:1.6}
+.assumption b{color:#5269ac}
+.assumption-ico{flex:none;width:16px;height:16px;border-radius:50%;background:#e4eaff;color:#5c75db;display:grid;place-items:center;font-size:9px;font-weight:800}
+.effects-header{margin-top:25px}
+.effects-header .section-title{margin-bottom:11px}
+.heading-actions{display:flex;gap:7px}
+.table-panel{overflow:hidden}
+.table-scroll{overflow-x:auto}
+.effects-table{border-collapse:collapse;width:100%;min-width:750px}
+.effects-table thead{background:#f7f9fc}
+.effects-table th{padding:12px 9px;text-align:left;text-transform:uppercase;letter-spacing:.8px;font-size:7px;color:#8c99ad;font-weight:800;white-space:nowrap}
+.effects-table th:first-child,.effects-table td:first-child{padding-left:17px}
+.effects-table td{padding:10px 7px;border-top:1px solid #eff2f6;vertical-align:middle}
+.effect-input{height:33px;border:1px solid #e6ebf2;border-radius:7px;padding:0 8px;width:100%;min-width:76px;font:500 9px "DM Sans";color:#35435b;background:#fff;outline:none}
+.effect-input.ref{min-width:94px}.effect-input.client{min-width:94px;margin-top:5px}.effect-input.amount{min-width:96px}
+.remove-effect{width:27px;height:27px;border:0;border-radius:7px;background:#fff0f1;color:#c06e78;font-size:16px;line-height:1}
+.table-bottom{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-top:1px solid #edf0f5;color:#9aa5b5;font-size:8px}
+.inline-link{border:0;background:transparent;color:#536dd6;font-size:8px;font-weight:800}
+.calc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0 25px}
+.calc-row strong{font-size:10px;color:#36455d;display:block}
+.calc-row small{display:block;color:#66738a;font-size:8px;margin-top:4px}
+.calc-row .btn{min-width:190px}
+.result-panel{margin-top:22px;overflow:hidden}
+.result-head{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid #edf0f5}
+.result-head h3{font:800 13px Manrope;margin:4px 0 0}
+.result-head-actions{display:flex;gap:7px}
+.result-table{width:100%;border-collapse:collapse;min-width:700px}
+.result-table th{background:#fafbfd;padding:11px 9px;text-align:right;font-size:7px;letter-spacing:.6px;color:#8b98aa;text-transform:uppercase}
+.result-table th:first-child,.result-table td:first-child{text-align:left;padding-left:17px}
+.result-table td{padding:11px 9px;border-top:1px solid #f0f2f6;text-align:right;font-size:9px;color:#53627a;white-space:nowrap}
+.result-table td strong{color:#2e405e}
+.result-total td{background:#f7f9fd;font-weight:800;color:#293c5e}
+.side-column{position:sticky;top:16px}
+.net-card{border-radius:15px;padding:20px;color:#fff;background:radial-gradient(circle at 95% 5%,#506db4 0,#233c70 33%,#17294c 70%);box-shadow:0 16px 32px #172b511f;position:relative;overflow:hidden}
+.net-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff18;border-radius:50%;right:-90px;top:-95px}
+.net-card-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.net-card-label{font-size:8px;letter-spacing:1.5px;color:#aab9d6;font-weight:800}
+.net-card-icon{width:29px;height:29px;border-radius:9px;background:#ffffff17;color:#c9d7ff;display:grid;place-items:center}
+.net-number{font:800 29px Manrope;letter-spacing:-1.2px;margin-top:20px;position:relative;z-index:1}
+.net-number small{font:700 10px "DM Sans";color:#a9b8d3;letter-spacing:0}
+.net-card-caption{font-size:8px;color:#9fb0cd;margin-top:4px}
+.net-status{display:inline-flex;align-items:center;gap:6px;margin-top:15px;padding:6px 8px;border:1px solid #ffffff24;background:#ffffff10;border-radius:30px;font-size:8px;color:#d9e5ff}
+.net-status i{width:6px;height:6px;border-radius:50%;background:#6ce0b8}
+.breakdown{margin-top:13px;padding:17px;background:#fff;border:1px solid #e8edf4;border-radius:13px}
+.breakdown-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.breakdown-head strong{font:800 11px Manrope}
+.breakdown-head span{font-size:8px;color:#66738a}
+.break-row{margin:12px 0}
+.break-label{display:flex;justify-content:space-between;gap:8px;font-size:8px;color:#748198;margin-bottom:6px}
+.break-label b{color:#344560;font-size:8px}
+.bar{height:5px;border-radius:5px;background:#eef1f7;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#6680ec;border-radius:5px;transition:width .4s}
+.break-row:nth-of-type(3) .bar i{background:#e4a35d}
+.break-row:nth-of-type(4) .bar i{background:#9b83d6}
+.break-row:nth-of-type(5) .bar i{background:#51b89d}
+.break-total{display:flex;justify-content:space-between;border-top:1px solid #edf0f5;padding-top:12px;margin-top:14px;font-size:9px;color:#53627a}
+.break-total b{color:#253956;font-size:11px}
+.side-details{margin-top:13px;background:#fff;border:1px solid #e8edf4;border-radius:13px;padding:16px}
+.side-details h4{font:800 10px Manrope;margin:0 0 12px}
+.detail-line{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:8px;color:#8490a2;margin:10px 0}
+.detail-line b{color:#42536e}
+.tip-box{margin-top:13px;padding:14px;border-radius:12px;background:#fff8eb;border:1px solid #f8ecd4;display:flex;gap:10px}
+.tip-icon{width:25px;height:25px;flex:none;border-radius:8px;background:#ffedcc;color:#d08e37;display:grid;place-items:center}
+.tip-box strong{font-size:9px;color:#7d5a2b}
+.tip-box p{font-size:8px;color:#9a805d;line-height:1.6;margin:5px 0 0}
+.method-section{margin-top:28px}
+.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.formula-card{background:#fff;border:1px solid #e8edf4;border-radius:13px;padding:16px;min-width:0}
+.formula-number{font-size:8px;font-weight:800;letter-spacing:1.3px;color:#8997ac}
+.formula-card h3{font:800 11px Manrope;margin:10px 0 8px}
+.formula{background:#f6f8fd;border-radius:8px;padding:11px;color:#3f5da9;font:700 10px/1.7 Manrope;overflow-wrap:anywhere}
+.formula-card p{font-size:8px;line-height:1.65;color:#8d99aa;margin:10px 0 0}
+.method-footnote{font-size:8px;color:#96a1b0;line-height:1.7;margin:12px 2px 0}
+.error-box{padding:11px 13px;border-radius:9px;background:#fff1f1;color:#a6464f;border:1px solid #f3d4d6;font-size:9px;margin:0 0 15px}
+.empty-result{padding:25px;text-align:center;color:#9aa6b7;font-size:9px}
+.footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e7ecf3;padding:19px 0 4px;margin-top:28px;color:#66738a;font-size:8px}
+.footer b{letter-spacing:1.2px;color:#6e7b91}
+.toast{position:fixed;right:24px;bottom:22px;z-index:50;padding:11px 15px;background:#162849;color:#fff;border-radius:10px;box-shadow:var(--shadow);font-size:9px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+.hidden{display:none!important}
+@media(max-width:1250px){.main{padding:0 27px}.content-grid{grid-template-columns:minmax(0,1fr) 290px}.hero-visual{margin-right:0}.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1050px){.sidebar{width:76px;padding:22px 10px}.brand{padding:0 7px 40px}.brand-copy,.side-caption,.nav-link .nav-text,.side-tip,.side-footer{display:none}.nav-link{justify-content:center;padding:0}.nav-ico{font-size:18px}.main{margin-left:76px}.content-grid{grid-template-columns:1fr}.side-column{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px}.net-card{grid-row:span 2}.breakdown,.side-details,.tip-box{margin-top:0}.tip-box{align-self:start}}
+@media(max-width:700px){.main{padding:0 14px 24px}.topbar{height:59px}.breadcrumb{font-size:8px}.engine-state{font-size:0;padding:8px}.engine-state .engine-dot{margin:0}.hero{padding:23px 21px;min-height:210px;margin:18px 0}.hero h1{font-size:31px}.hero-visual{display:none}.hero-pills{gap:5px}.hero-pills span{font-size:7px;padding:6px 8px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}.kpi{padding:12px}.kpi-value{font-size:16px}.settings-grid{grid-template-columns:1fr 1fr}.panel-pad{padding:15px}.section-title h2{font-size:14px}.heading-actions .btn{padding:0 9px;font-size:8px}.effects-table{min-width:760px}.calc-row{align-items:stretch;flex-direction:column}.calc-row .btn{width:100%}.side-column{display:flex;flex-direction:column}.net-card{order:0}.breakdown{order:1}.side-details{order:2}.tip-box{order:3}.method-grid{grid-template-columns:1fr}.result-head{align-items:flex-start;gap:10px}.result-head-actions{flex-wrap:wrap}.footer{flex-wrap:wrap}.avatar{display:none}}
+@media(max-width:420px){.settings-grid{grid-template-columns:1fr}.section-title{align-items:flex-start;gap:8px}.section-sub{max-width:110px;text-align:right}.kpi-value{font-size:14px}.net-number{font-size:25px}}
+@media print{body{background:#fff}.sidebar,.topbar,.hero-visual,.heading-actions,.calc-row,.result-head-actions,.footer .print-hide{display:none!important}.main{margin:0;padding:0}.hero{margin:0 0 12px;min-height:0;padding:18px;background:#edf1fa!important;print-color-adjust:exact}.hero h1{font-size:24px}.kpi-grid{grid-template-columns:repeat(4,1fr)}.content-grid{grid-template-columns:1fr 280px}.side-column{position:static;display:block}.panel,.net-card,.breakdown,.side-details{break-inside:avoid;box-shadow:none}.method-section{break-before:page}.result-panel{break-inside:avoid}}
+
+/* Valeurs explicables du bordereau */
+.result-hint{font-size:8px;color:#7f8da4;margin:6px 0 0;line-height:1.5}
+.calc-value{display:inline-block;border:0;border-bottom:1px dotted #6a83e5;background:transparent;padding:2px 1px;color:#4967d2;font:700 9px "DM Sans";font-variant-numeric:tabular-nums;cursor:pointer;border-radius:2px;transition:color .15s,background .15s}
+.calc-value:hover,.calc-value:focus-visible{color:#233e9a;background:#edf1ff;outline:none;border-bottom:1px solid #4967d2}
+.calc-value:focus-visible{box-shadow:0 0 0 3px #627cf22b}
+.result-table{min-width:1180px}
+.result-table td{white-space:nowrap}
+.result-total .calc-value{color:#243c72;border-bottom-color:#8fa2d4}
+.explain-overlay{position:fixed;inset:0;background:rgba(13,24,46,.58);backdrop-filter:blur(5px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .18s}
+.explain-overlay.hidden{display:none}
+.explain-modal{width:min(590px,100%);max-height:min(88vh,760px);overflow:auto;background:#fff;border:1px solid #e7ecf5;border-radius:18px;box-shadow:0 28px 90px #08163255;animation:modalIn .2s ease-out}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.explain-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:23px 25px 17px;border-bottom:1px solid #edf0f5}
+.explain-header h2{font:800 18px Manrope;color:#1d2e4b;letter-spacing:-.4px;margin:6px 0 0}
+.explain-close{width:31px;height:31px;flex:none;border:1px solid #e8edf4;border-radius:9px;background:#f8f9fc;color:#66748a;font-size:20px;line-height:1}
+.explain-close:hover{background:#fff0f0;color:#bd6570}
+.explain-body{padding:20px 25px 23px}
+.explain-context{display:inline-flex;align-items:center;gap:7px;border:1px solid #e6ebff;background:#f4f6ff;border-radius:30px;padding:6px 10px;color:#5b71be;font-size:8px;font-weight:800;letter-spacing:.5px;margin-bottom:15px}
+.explain-context i{width:6px;height:6px;background:#6782ed;border-radius:50%}
+.explain-block{margin-top:13px}
+.explain-label{font-size:8px;font-weight:800;letter-spacing:1.4px;color:#8996aa;margin-bottom:7px}
+.explain-formula{background:#f5f7fc;border:1px solid #e9edf5;border-radius:10px;padding:13px 15px;color:#35528f;font:700 12px/1.75 Manrope;white-space:pre-line;overflow-wrap:anywhere}
+.explain-an{background:#f8fafc;border:1px dashed #d8e0ee;border-radius:10px;padding:13px 15px;color:#4a5870;font:600 11px/1.8 "DM Sans";overflow-wrap:anywhere}
+.explain-result{margin-top:15px;padding:15px 16px;border-radius:11px;background:linear-gradient(110deg,#172b50,#263f70);display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff}
+.explain-result span{font-size:9px;color:#b8c7e3}
+.explain-result strong{font:800 18px Manrope;text-align:right;color:#fff}
+.explain-note{font-size:9px;line-height:1.7;color:#8290a4;margin:13px 1px 0}
+.explain-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 25px;border-top:1px solid #edf0f5;background:#fbfcfe}
+.explain-footer span{display:flex;align-items:center;gap:7px;color:#8b98aa;font-size:8px}
+.explain-footer i{width:6px;height:6px;border-radius:50%;background:#1cad83}
+@media(max-width:700px){.explain-overlay{padding:10px;align-items:flex-end}.explain-modal{max-height:90vh;border-radius:17px 17px 10px 10px}.explain-header{padding:19px 18px 14px}.explain-body{padding:16px 18px 20px}.explain-footer{padding:12px 18px}.result-hint{max-width:250px}}
+@media print{.explain-overlay{display:none!important}.calc-value{border:0;color:inherit}}
+
+
+/* ===== V4 : lisibilité, respiration et navigation repliable ===== */
+:root{--v4-gap:28px}
+body{font-size:15px;line-height:1.55}
+.sidebar{
+ width:268px;padding:28px 19px 22px;
+ transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s;
+ box-shadow:10px 0 35px rgba(13,28,57,.09);
+}
+.brand{padding:2px 9px 30px;border-bottom:1px solid #2b3a5b;margin-bottom:25px}
+.brand-mark{width:44px;height:44px;border-radius:14px}
+.brand-name{font-size:13px}
+.brand-sub{font-size:9px}
+.side-caption{font-size:10px;letter-spacing:1.5px;padding-bottom:14px}
+.nav-link{height:49px;margin:5px 0;padding:0 14px;font-size:12px;border:1px solid transparent}
+.nav-link.active{border-color:#465d91;background:linear-gradient(105deg,#304a79,#243a65);box-shadow:inset 3px 0 #91a5ff,0 7px 15px #0a18321f}
+.nav-ico{font-size:17px}
+.side-footer{border-top:1px solid #2a3b5d;padding:18px 10px 0;font-size:9px;line-height:1.9}
+.main{margin-left:0;max-width:none;padding:0 clamp(20px,3.2vw,54px) 54px;transition:margin-left .28s}
+body.sidebar-open .main{margin-left:268px}
+body.sidebar-closed .sidebar{transform:translateX(-105%);visibility:hidden}
+body.sidebar-open .sidebar{transform:translateX(0);visibility:visible}
+.sidebar-backdrop{display:none}
+.topbar{height:82px}
+.topbar-left{display:flex;align-items:center;gap:16px;min-width:0}
+.sidebar-toggle{
+ width:41px;height:41px;flex:none;border:1px solid #e4eaf3;border-radius:12px;
+ background:#fff;color:#31466b;font-size:17px;display:grid;place-items:center;
+ box-shadow:0 3px 10px #23365708;transition:.18s
+}
+.sidebar-toggle:hover{background:#edf1ff;color:#4968dc;border-color:#d8e1ff;transform:translateY(-1px)}
+.breadcrumb{font-size:11px}
+.top-actions{gap:15px}
+.engine-state{font-size:10px;padding:9px 13px}
+.top-avatar{width:35px;height:35px}
+.hero{margin:35px 0 32px;min-height:250px;padding:35px 42px;border-radius:21px}
+.hero h1{font-size:clamp(34px,3.4vw,45px)}
+.hero p{font-size:13px;line-height:1.85;max-width:560px}
+.eyebrow{font-size:9px}
+.hero-pills{margin-top:21px}
+.hero-pills span{font-size:9px;padding:8px 12px}
+.hero-visual{transform:scale(1.06)}
+.kpi-grid{gap:16px;margin-bottom:38px}
+.kpi{padding:19px 20px;border-radius:15px}
+.kpi-head{font-size:9.5px;letter-spacing:.55px}
+.kpi-icon{width:32px;height:32px;border-radius:10px;font-size:15px}
+.kpi-value{font-size:22px;margin-top:12px}
+.kpi-note{font-size:9.5px;margin-top:6px}
+.section-title{margin-bottom:18px;align-items:center}
+.section-title h2{font-size:19px;margin-top:7px}
+.section-kicker{font-size:9px;letter-spacing:1.65px}
+.section-sub{font-size:10px}
+.content-grid{grid-template-columns:minmax(0,1fr) 340px;gap:26px}
+.panel{border-radius:16px}
+.panel-pad{padding:26px 28px}
+.settings-grid{gap:23px 19px}
+.field{gap:8px}
+.field label{font-size:11px}
+.field input{height:44px;font-size:13px;padding:0 12px;border-radius:9px}
+.with-suffix b{top:14px;font-size:10px}
+.field-help{font-size:9.5px}
+.assumption{font-size:10px;line-height:1.8;padding:13px 14px;margin-top:21px}
+.assumption-ico{width:18px;height:18px}
+.stage-heading{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.stage-number{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#eaf0ff;color:#4d6be0;font:800 11px Manrope;box-shadow:inset 0 0 0 1px #dce5ff}
+.stage-description{font-size:10.5px;line-height:1.65;color:#8592a6;margin:8px 0 0;max-width:620px}
+.effects-header{margin-top:40px}
+.effects-header .section-title{margin-bottom:16px}
+.heading-actions{gap:9px}
+.btn{height:43px;padding:0 17px;font-size:11px;border-radius:10px}
+.effects-table{min-width:1090px}
+.effects-table th{padding:16px 11px;font-size:9px;letter-spacing:.75px}
+.effects-table td{padding:15px 9px}
+.effect-input{height:40px;min-width:90px;border-radius:8px;padding:0 10px;font-size:11px}
+.effect-input.ref,.effect-input.client{min-width:125px}
+.effect-input.amount{min-width:116px}
+.remove-effect{width:31px;height:31px;font-size:18px}
+.table-bottom{padding:15px 19px;font-size:10px}
+.inline-link{font-size:10px}
+.calc-row{margin:22px 0 38px;padding:5px 2px}
+.calc-row strong{font-size:12px}
+.calc-row small{font-size:10px;line-height:1.6}
+.calc-row .btn{min-width:225px;height:46px}
+.result-panel{margin-top:5px;border-radius:16px}
+.result-head{padding:22px 24px;gap:20px}
+.result-head h3{font-size:16px;margin-top:7px}
+.result-hint{font-size:10px;line-height:1.7;max-width:690px;margin-top:8px}
+.result-head-actions{gap:9px;flex:none}
+.result-head-actions .btn{height:40px}
+.result-table{min-width:1510px}
+.result-table th{padding:15px 11px;font-size:9px;letter-spacing:.6px}
+.result-table td{padding:15px 11px;font-size:11px}
+.calc-value{font-size:11.5px;padding:3px 3px;border-radius:4px}
+.result-table th:first-child,.result-table td:first-child{padding-left:20px}
+.result-table td:first-child strong{font-size:11px}
+.table-scroll{scrollbar-color:#b8c5df #f3f5f9;scrollbar-width:thin}
+.table-scroll::-webkit-scrollbar{height:11px}
+.table-scroll::-webkit-scrollbar-track{background:#f3f5f9;border-radius:10px}
+.table-scroll::-webkit-scrollbar-thumb{background:#b8c5df;border:2px solid #f3f5f9;border-radius:10px}
+.side-column{top:20px}
+.net-card{padding:23px;border-radius:17px}
+.net-card-label{font-size:9px}
+.net-number{font-size:32px}
+.net-card-caption{font-size:9px;line-height:1.6}
+.net-status{font-size:9px;padding:7px 10px}
+.breakdown{padding:20px;border-radius:15px;margin-top:16px}
+.breakdown-head strong{font-size:12px}
+.breakdown-head span{font-size:9px}
+.break-label{font-size:9.5px;margin-bottom:8px}
+.break-label b{font-size:10px}
+.break-row{margin:15px 0}
+.bar{height:6px}
+.break-total{font-size:10px;padding-top:15px}
+.break-total b{font-size:12px}
+.side-details{padding:19px;border-radius:15px;margin-top:16px}
+.side-details h4{font-size:11px;margin-bottom:15px}
+.detail-line{font-size:9.5px;margin:13px 0}
+.detail-line b{font-size:10px}
+.tip-box{margin-top:16px;padding:17px;border-radius:14px}
+.tip-box strong{font-size:10px}
+.tip-box p{font-size:9px;line-height:1.75}
+.method-section{margin-top:44px}
+.method-section .section-title{margin-bottom:20px}
+.method-grid{gap:16px}
+.formula-card{padding:20px;border-radius:15px}
+.formula-number{font-size:9px}
+.formula-card h3{font-size:13px;margin:13px 0 11px}
+.formula{padding:14px;font-size:12px;line-height:1.9;border-radius:10px}
+.formula-card p{font-size:10px;line-height:1.8;margin-top:13px}
+.method-footnote{font-size:9.5px;line-height:1.9;margin-top:17px}
+.guide-section{margin-top:48px;padding:27px 0 9px;border-top:1px solid #e3e9f2}
+.guide-section .section-title{margin-bottom:20px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.guide-card{background:#fff;border:1px solid #e6ebf3;border-radius:15px;padding:20px 21px;box-shadow:0 5px 18px #1a2a4b06;min-height:190px}
+.guide-card-top{display:flex;align-items:center;justify-content:space-between}
+.guide-no{width:31px;height:31px;border-radius:10px;background:#eef2ff;color:#4b68dc;display:grid;place-items:center;font:800 11px Manrope}
+.guide-tag{font-size:8px;font-weight:800;letter-spacing:1.2px;color:#8b98ad}
+.guide-card h3{font:800 14px Manrope;color:#253653;margin:16px 0 8px}
+.guide-card p{font-size:10px;line-height:1.8;color:#8190a4;margin:0}
+.footer{margin-top:43px;padding:23px 0 5px;font-size:9px;line-height:1.7}
+.empty-result{padding:34px;font-size:11px}
+.error-box{font-size:10px;padding:13px 15px}
+.explain-modal{width:min(650px,100%)}
+.explain-header{padding:26px 28px 19px}
+.explain-header h2{font-size:20px}
+.explain-body{padding:23px 28px 26px}
+.explain-label{font-size:9px}
+.explain-formula{font-size:14px;padding:16px 18px}
+.explain-an{font-size:12px;padding:15px 18px;line-height:1.9}
+.explain-result strong{font-size:20px}
+.explain-note{font-size:10px;line-height:1.8}
+.explain-footer{padding:15px 28px}
+.explain-footer span{font-size:9px}
+@media(max-width:1450px){
+ .main{padding-left:30px;padding-right:30px}
+ .content-grid{grid-template-columns:minmax(0,1fr) 315px;gap:20px}
+ .result-table{min-width:1480px}
+}
+@media(max-width:1150px){
+ body.sidebar-open .main{margin-left:0}
+ .sidebar{width:278px;z-index:30}
+ .sidebar-backdrop{position:fixed;inset:0;z-index:25;border:0;background:#0d1934a6;backdrop-filter:blur(2px)}
+ body.sidebar-open .sidebar-backdrop{display:block}
+ .main{padding-left:24px;padding-right:24px}
+ .content-grid{grid-template-columns:1fr}
+ .side-column{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .net-card{grid-row:span 2}
+ .breakdown,.side-details,.tip-box{margin-top:0}
+ .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .guide-grid{gap:10px}
+}
+@media(max-width:760px){
+ .main{padding:0 16px 36px}
+ .topbar{height:68px}
+ .topbar-left{gap:10px}
+ .breadcrumb{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .breadcrumb span{padding:0 4px}
+ .sidebar-toggle{width:37px;height:37px}
+ .engine-state{font-size:0;padding:8px}
+ .engine-state .engine-dot{margin:0}
+ .top-avatar{display:none}
+ .hero{margin:23px 0 23px;padding:25px 24px;min-height:220px}
+ .hero h1{font-size:34px}
+ .hero p{font-size:11px}
+ .hero-visual{display:none}
+ .hero-pills span{font-size:8px;padding:7px 9px}
+ .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:29px}
+ .kpi{padding:14px}
+ .kpi-head{font-size:8px}
+ .kpi-value{font-size:17px}
+ .kpi-note{font-size:8px}
+ .section-title{align-items:flex-start;gap:8px}
+ .section-title h2{font-size:16px}
+ .section-sub{font-size:8px;max-width:110px;text-align:right}
+ .panel-pad{padding:19px 17px}
+ .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+ .field label{font-size:10px}
+ .field input{height:42px;font-size:12px}
+ .stage-description{font-size:9px}
+ .effects-header{margin-top:32px}
+ .heading-actions{flex-direction:column}
+ .heading-actions .btn{font-size:9px;height:36px}
+ .effects-table{min-width:1060px}
+ .effects-table th{font-size:8.5px}
+ .effect-input{font-size:10px}
+ .calc-row{align-items:stretch;flex-direction:column;margin:18px 0 28px}
+ .calc-row .btn{width:100%;min-width:0}
+ .result-head{align-items:flex-start;flex-direction:column;padding:17px}
+ .result-head h3{font-size:14px}
+ .result-hint{font-size:9px}
+ .result-head-actions{width:100%}
+ .result-head-actions .btn{flex:1;padding:0 8px;font-size:9px}
+ .result-table{min-width:1450px}
+ .side-column{display:flex;flex-direction:column}
+ .net-card{order:0}
+ .breakdown{order:1}
+ .side-details{order:2}
+ .tip-box{order:3}
+ .method-section{margin-top:33px}
+ .method-grid,.guide-grid{grid-template-columns:1fr}
+ .formula-card,.guide-card{padding:17px;min-height:0}
+ .formula-card h3,.guide-card h3{font-size:13px}
+ .formula-card p,.guide-card p{font-size:9.5px}
+ .guide-section{margin-top:35px;padding-top:22px}
+ .footer{flex-wrap:wrap;gap:7px;margin-top:30px}
+}
+@media(max-width:430px){
+ .settings-grid{grid-template-columns:1fr}
+ .hero h1{font-size:31px}
+ .hero-pills{gap:5px}
+ .kpi-value{font-size:15px}
+ .net-number{font-size:27px}
+ .section-title h2{font-size:15px}
+ .breadcrumb{max-width:calc(100vw - 135px)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+
+/* V5 — contraste des en-têtes et confort de lecture du bordereau */
+.effects-table thead,
+.result-table thead{background:#eeeaf8!important}
+.effects-table thead th,
+.result-table thead th{
+ color:#302052!important;
+ font-size:10px!important;
+ font-weight:800!important;
+ letter-spacing:.55px!important;
+ border-bottom:1px solid #d9d1ee;
+}
+.effects-table td{font-size:12px}
+.effect-input{font-size:12px}
+.result-table td{font-size:12px}
+.result-table td:first-child strong{font-size:12px}
+.result-table .calc-value{font-size:12px;color:#4b3a84;border-bottom-color:#9584c4}
+.result-table .calc-value:hover,.result-table .calc-value:focus-visible{color:#29184f;background:#eeeaf8;border-bottom-color:#4b347f}
+.table-scroll::-webkit-scrollbar-thumb{background:#a99bc9;border-color:#f3f5f9}
+.sidebar-toggle{position:relative;z-index:45;cursor:pointer;pointer-events:auto}
+.sidebar{pointer-events:auto}
+@media(max-width:1150px){
+ .sidebar{z-index:40}
+ .sidebar-backdrop{z-index:35}
+ .sidebar-toggle{z-index:45}
+}
+
+/* V7 — refonte : émeraude profond + or, titres Fraunces, textes agrandis */
+:root{--t9:#0f1b2d;--t8:#1a2b45;--t7:#2f6a9b;--t5:#4fa3d9;--t1:#e3f1fb;--gold:#c8e24a;--gold2:#e6f59a;--cream:#f2f5f8;--ink:#0f1b2d;--muted:#566a80;--soft:#eef5fb;--soft2:#f6f9fc;--line:#d9e3ec;--ondark:#b9cbe0;--ondark2:#cbd9ea;--k3:#e0705a;--k4:#8aa0ff}
+body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(--t5) 16%,#fff) 0,transparent 60%),var(--cream);color:var(--ink);font-size:15px}
+.hero h1,.section-title h2,.result-head h3,.net-number,.kpi-value,.brand-name,.formula-card h3,.guide-card h3,.explain-modal h2,.breakdown-head strong,.side-details h4{font-family:"Fraunces",Georgia,serif!important;font-weight:700!important}
+.sidebar{background:linear-gradient(185deg,var(--t9),var(--t8) 60%,var(--t8));box-shadow:8px 0 40px #06191a33}
+.brand-mark{background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--t9);box-shadow:0 10px 24px color-mix(in srgb,var(--gold) 33%,transparent)}.brand-mark span{color:var(--t8)}
+.brand-name{font-size:15px;letter-spacing:2px}.brand-sub{font-size:10px;color:var(--ondark)}.side-caption{font-size:11px;color:var(--ondark)}
+.nav-link{height:50px;font-size:14px;border-radius:14px;color:var(--ondark);margin:5px 0}.nav-link:hover{background:#ffffff14}
+.nav-link.active{background:linear-gradient(90deg,color-mix(in srgb,var(--t5) 20%,transparent),color-mix(in srgb,var(--t5) 5%,transparent));box-shadow:inset 4px 0 var(--gold);color:#fff}
+.nav-ico{color:var(--gold2);font-size:18px}.side-footer{font-size:11px;color:var(--ondark)}.side-footer span{color:var(--ondark)}
+.topbar{height:76px;border-bottom:1px solid color-mix(in srgb,var(--t7) 9%,transparent)}.breadcrumb{font-size:13px;color:var(--muted)}.breadcrumb b{color:var(--t8)}
+.engine-state{font-size:12.5px;padding:9px 14px;box-shadow:0 4px 14px color-mix(in srgb,var(--t8) 7%,transparent)}
+.top-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--t9);font-size:12px}
+.hero{border-radius:28px;min-height:300px;padding:clamp(26px,4vw,52px);background:radial-gradient(600px 300px at 80% 20%,color-mix(in srgb,var(--t5) 33%,transparent),transparent 65%),radial-gradient(400px 260px at 10% 110%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 70%),linear-gradient(120deg,var(--t9),var(--t8) 55%,var(--t7));box-shadow:0 30px 60px color-mix(in srgb,var(--t9) 20%,transparent)}
+.hero:before,.hero:after{border-color:#ffffff22}.hero h1{font-size:clamp(38px,4.8vw,62px)!important;color:#fff;letter-spacing:-1.5px;line-height:1.05}
+.hero h1 em{color:var(--gold2);font-style:italic}.hero p{font-size:16px;color:var(--ondark2);max-width:560px;line-height:1.7}
+.eyebrow{font-size:12px;color:var(--gold2);letter-spacing:3px}.eyebrow i{background:var(--gold)}
+.hero-pills span{font-size:12.5px;color:#e9f7f4;background:#ffffff14;border:1px solid #ffffff2b;padding:9px 14px;backdrop-filter:blur(6px)}
+.hero-orb{border-color:#ffffff2e}.hero-spark{color:var(--gold2)}.hero-stamp{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--t9);font-size:9px}.hero-card{box-shadow:0 30px 60px #00000040}
+.kpi-grid{gap:18px}.kpi{border:0;border-top:4px solid var(--t5);border-radius:20px;padding:20px 22px;box-shadow:0 10px 30px color-mix(in srgb,var(--t8) 6%,transparent);transition:transform .25s,box-shadow .25s}
+.kpi:nth-child(2){border-top-color:var(--gold)}.kpi:nth-child(3){border-top-color:var(--k3)}.kpi:nth-child(4){border-top-color:var(--k4)}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 18px 40px color-mix(in srgb,var(--t8) 13%,transparent)}.kpi-head{font-size:11.5px!important;letter-spacing:1px;color:var(--muted)}
+.kpi-icon{width:36px;height:36px;border-radius:12px;font-size:16px}.kpi-value{font-size:clamp(22px,2.4vw,30px)!important;margin-top:14px;color:var(--t9)}
+.kpi-value small{font-size:13px}.kpi-note{font-size:12.5px!important;color:var(--muted)}
+.section-title h2{font-size:24px;color:var(--t9);letter-spacing:-.3px}.section-kicker{font-size:12px!important;color:var(--t7);letter-spacing:2.4px}.section-sub{font-size:13px!important}
+.stage-heading{display:flex;align-items:center;margin-bottom:6px}.stage-number{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,var(--t7),var(--t5));color:#fff;font:800 13px Manrope;margin-right:10px;box-shadow:0 6px 16px color-mix(in srgb,var(--t5) 33%,transparent)}
+.stage-description{font-size:14px!important;color:var(--muted)}
+.panel,.formula-card,.guide-card,.breakdown,.side-details{border:0;border-radius:22px;box-shadow:0 12px 34px color-mix(in srgb,var(--t8) 6%,transparent)}.panel-pad{padding:28px 30px}.settings-grid{gap:22px 18px}
+.field label{font-size:13.5px!important;color:var(--t8);font-weight:700}.field input{height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft2);font-size:15px;padding:0 14px}
+.field input:focus,.effect-input:focus{border-color:var(--t5);box-shadow:0 0 0 4px color-mix(in srgb,var(--t5) 15%,transparent);background:#fff}.with-suffix b{top:16px;font-size:12px;color:var(--t7)}.field-help{font-size:12.5px!important;color:var(--muted)}
+.assumption{font-size:13px!important;background:#fff8e6;border:1px solid #f3e2b3;color:#6f5a24;border-radius:14px;padding:14px 16px}.assumption b{color:#8a6a14}.assumption-ico{background:#f6e3ad;color:#8a6a14;width:20px;height:20px;font-size:12px}
+.btn{height:46px;border-radius:999px;padding:0 22px;font-size:14px;font-weight:700}.btn-primary{background:linear-gradient(135deg,var(--t7),var(--t5));box-shadow:0 12px 26px color-mix(in srgb,var(--t5) 27%,transparent)}.btn-primary:hover{box-shadow:0 16px 34px color-mix(in srgb,var(--t5) 40%,transparent)}
+.btn-light{border:1.5px solid var(--line);color:var(--t8)}.btn-soft{background:var(--t1);color:var(--t7)}
+.calc-row{background:linear-gradient(120deg,#fff,var(--soft));border-radius:22px;padding:20px 24px;box-shadow:0 12px 34px color-mix(in srgb,var(--t8) 6%,transparent)}.calc-row strong{font-size:16px!important}.calc-row small{font-size:13px!important}.calc-row .btn{min-width:240px;height:52px;font-size:15px}
+.effects-table thead,.result-table thead{background:var(--t8)!important}.effects-table thead th,.result-table thead th{color:#e9f7f4!important;font-size:12.5px!important;border-bottom:0!important;padding:16px 12px;letter-spacing:.8px!important}
+.effects-table td,.result-table td{font-size:14px!important;padding:14px 10px}.effect-input{height:42px;font-size:14px!important;border-radius:11px;border:1.5px solid var(--line)}
+.result-table tbody tr:nth-child(even) td,.effects-table tbody tr:nth-child(even) td{background:var(--soft2)}
+.result-table .calc-value{font-size:14px!important;color:var(--t7)!important;border-bottom-color:var(--t5)!important}.result-table .calc-value:hover,.result-table .calc-value:focus-visible{background:var(--t1)!important;color:var(--t9)!important}
+.result-total td{background:#fff4d9!important;color:var(--t9);font-weight:800}.remove-effect{width:34px;height:34px;border-radius:50%;font-size:18px}
+.table-bottom,.inline-link{font-size:13px!important}.inline-link{color:var(--t7)}.result-head{padding:24px 26px}.result-hint{font-size:13px!important;color:var(--muted)}
+.net-card{border-radius:26px;padding:28px;background:radial-gradient(circle at 90% 0,color-mix(in srgb,var(--gold) 33%,transparent) 0,transparent 45%),linear-gradient(160deg,var(--t8),var(--t9));box-shadow:0 24px 50px color-mix(in srgb,var(--t9) 25%,transparent)}
+.net-card-label{font-size:11.5px!important;color:var(--gold2)}.net-number{font-size:clamp(34px,3.4vw,46px)!important;color:#fff;margin-top:26px;letter-spacing:-1px}.net-number small{font-size:15px}
+.net-card-caption{font-size:13px!important;color:var(--ondark)}.net-status{font-size:12.5px!important;padding:8px 12px}
+.breakdown,.side-details{padding:22px}.breakdown-head strong,.side-details h4{font-size:15px}.break-label{font-size:13px!important;color:var(--muted)}.break-label b{font-size:13px!important;color:var(--t9)}
+.bar{height:9px;background:var(--soft)}.bar i{background:linear-gradient(90deg,var(--t7),var(--t5))}
+.break-row:nth-of-type(3) .bar i{background:linear-gradient(90deg,#d29a2f,var(--gold))}.break-row:nth-of-type(4) .bar i{background:linear-gradient(90deg,#d65a45,#ee8f78)}
+.break-row:nth-of-type(5) .bar i{background:linear-gradient(90deg,#4c63d6,#8399f0)}.break-row:nth-of-type(6) .bar i{background:linear-gradient(90deg,#7a52c7,#a98be3)}
+.break-total{font-size:14px!important}.break-total b{font-size:16px}.detail-line{font-size:13px!important}.detail-line b{color:var(--t9);font-size:14px}
+.formula-card,.guide-card{padding:24px}.formula-number,.guide-tag{font-size:11.5px!important;color:var(--t7);letter-spacing:1.6px}.formula-card h3,.guide-card h3{font-size:18px;color:var(--t9);margin:12px 0}
+.formula{font-size:15px!important;background:var(--soft);color:var(--t8);border-radius:14px;padding:16px;border-left:4px solid var(--gold)}.formula-card p,.guide-card p{font-size:14px!important;color:var(--muted);line-height:1.7}
+.method-footnote,.footer{font-size:13px!important}.guide-no{font-family:Fraunces,Georgia,serif;font-size:34px;color:var(--gold);font-weight:700}.toast{font-size:14px!important;background:var(--t9)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero,.kpi,.panel,.calc-row,.net-card,.breakdown,.side-details,.formula-card,.guide-card{animation:rise .6s both}
+.kpi:nth-child(2){animation-delay:.08s}.kpi:nth-child(3){animation-delay:.16s}.kpi:nth-child(4){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* V8 — en-têtes de tableau lisibles, finitions */
+.effects-table thead th,.result-table thead th{background:var(--t8)!important;color:#fff!important;font-size:13px!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.9px!important;padding:18px 12px;white-space:nowrap;border-bottom:3px solid var(--gold)!important}
+.result-table thead th:last-child{background:var(--t7)!important}.result-table td:last-child{background:var(--soft)!important;font-weight:800}
+.effects-table td,.result-table td,.kpi-value,.net-number{font-variant-numeric:tabular-nums}
+.topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--cream) 82%,transparent)}.side-column{top:92px}html{scroll-padding-top:90px}
+.hero{background:linear-gradient(#ffffff09 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#ffffff09 1px,transparent 1px) 0 0/36px 36px,radial-gradient(600px 300px at 80% 20%,color-mix(in srgb,var(--t5) 33%,transparent),transparent 65%),radial-gradient(400px 260px at 10% 110%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 70%),linear-gradient(120deg,var(--t9),var(--t8) 55%,var(--t7))}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 70%,transparent);outline-offset:2px}
+
+/* Finitions pour la palette Ardoise & citron (contrastes) */
+.guide-no{color:var(--t7)}.result-total td{background:color-mix(in srgb,var(--gold) 25%,#fff)!important}
+.assumption{background:var(--soft);border-color:var(--line);color:var(--muted)}.assumption b{color:var(--t7)}.assumption-ico{background:var(--t1);color:var(--t7)}
+
+</style>
+</head>
+<body class="sidebar-closed">
+<div class="app-shell">
+  <aside class="sidebar" id="mainSidebar">
+    <div class="brand">
+      <div class="brand-mark">E<span>+</span></div>
+      <div class="brand-copy"><div class="brand-name">ESCOMPTE</div><div class="brand-sub">FINANCE LAB</div></div>
+    </div>
+    <div class="side-caption">ESPACE DE TRAVAIL</div>
+    <a class="nav-link active" href="#workspace"><span class="nav-ico">▦</span><span class="nav-text">Bordereau d'escompte</span></a>
+    <a class="nav-link" href="#results"><span class="nav-ico">⌁</span><span class="nav-text">Résultats détaillés</span></a>
+    <a class="nav-link" href="#method"><span class="nav-ico">ƒ</span><span class="nav-text">Formules & méthode</span></a>
+    <div class="sidebar-bottom">
+      <div class="side-footer">PROJET UNIVERSITAIRE<br><span>Intérêts simples · Escompte</span></div>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Fermer le menu latéral"></button>
+
+  <main class="main" id="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Ouvrir le menu latéral" aria-controls="mainSidebar" aria-expanded="false" title="Ouvrir / fermer le menu">☰</button>
+        <div class="breadcrumb">Applications <span>/</span> Intérêts simples <span>/</span> <b>Escompte commercial</b></div>
+      </div>
+      <div class="top-actions">
+        <div class="engine-state" id="engineState"><i class="engine-dot"></i><span id="engineStatus">Préparation du moteur Python…</span></div>
+        <div class="top-avatar">FL</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> MODULE DE CALCUL FINANCIER</div>
+        <h1>Bordereau<br><em>d'escompte.</em></h1>
+        <p>Évaluez le coût de mobilisation de vos effets de commerce. Modifiez les paramètres, ajoutez vos traites et obtenez instantanément le montant net à recevoir.</p>
+        <div class="hero-pills"><span>01 · Paramétrer</span><span>02 · Ajouter les effets</span><span>03 · Analyser les agios</span></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-orb"></div><div class="hero-orb two"></div><div class="hero-spark">✳</div>
+        <div class="hero-card">
+          <div class="hero-card-top"><span>FINANCIAL NOTE</span><span>•••</span></div>
+          <div class="hero-card-bars"><i></i><i></i><i></i></div>
+          <div class="hero-card-total">24 850 <small>DT</small></div>
+          <div class="hero-card-foot"><span>VALEUR NETTE</span><span class="hero-check">✓</span></div>
+        </div>
+        <div class="hero-stamp">SIMPLE<br>INTEREST</div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Indicateurs du bordereau">
+      <article class="kpi"><div class="kpi-head">EFFETS EN PORTEFEUILLE <span class="kpi-icon">▤</span></div><div class="kpi-value" id="kpiCount">0 <small>effet(s)</small></div><div class="kpi-note">Nombre d'effets saisis</div></article>
+      <article class="kpi"><div class="kpi-head">VALEUR NOMINALE <span class="kpi-icon">◈</span></div><div class="kpi-value" id="kpiNominal">— <small>DT</small></div><div class="kpi-note">Somme des montants des traites</div></article>
+      <article class="kpi"><div class="kpi-head">TOTAL DES AGIOS <span class="kpi-icon">↘</span></div><div class="kpi-value" id="kpiAgios">— <small>DT</small></div><div class="kpi-note">Coût total de l'opération</div></article>
+      <article class="kpi"><div class="kpi-head">TAUX RÉEL ESTIMATIF <span class="kpi-icon">％</span></div><div class="kpi-value" id="kpiRate">— <small>%</small></div><div class="kpi-note">Annualisé sur base civile 365 jours</div></article>
+    </section>
+
+    <div class="section-title">
+      <div><div class="section-kicker">VOTRE SIMULATION</div><h2>Préparer une remise à l'escompte</h2></div>
+      <div class="section-sub">Tous les montants sont exprimés en DT</div>
+    </div>
+
+    <section class="content-grid">
+      <div class="left-stack">
+        <section class="panel panel-pad">
+          <div class="section-title"><div><div class="stage-heading"><span class="stage-number">01</span><span class="section-kicker">ÉTAPE 01 · PARAMÈTRES</span></div><h2>Paramètres de l'opération</h2><p class="stage-description">Définissez les taux, la date de remise et les frais appliqués par la banque.</p></div></div>
+          <div class="settings-grid">
+            <div class="field"><label for="discountDate">Date de remise à l'escompte</label><input id="discountDate" type="date"></div>
+            <div class="field"><label for="discountRate">Taux d'escompte annuel</label><div class="with-suffix"><input id="discountRate" type="number" min="0" step="0.01" value="9.5"><b>%</b></div></div>
+            <div class="field"><label for="bankDays">Jours de banque par défaut</label><div class="with-suffix"><input id="bankDays" type="number" min="0" step="1" value="1"><b>j</b></div></div>
+            <div class="field"><label for="timeRate">Commission d'endossement (liée au temps)</label><div class="with-suffix"><input id="timeRate" type="number" min="0" step="0.01" value="0.5"><b>%</b></div><small class="field-help">Comme l'escompte : C × taux × (n + nB) / 36 000.</small></div>
+            <div class="field"><label for="proportionalRate">Commission proportionnelle (nominal seul)</label><div class="with-suffix"><input id="proportionalRate" type="number" min="0" step="0.01" value="0"><b>%</b></div><small class="field-help">Calculée uniquement sur la valeur nominale.</small></div>
+            <div class="field"><label for="vatRate">TVA sur commissions fixes</label><div class="with-suffix"><input id="vatRate" type="number" min="0" step="0.1" value="18"><b>%</b></div><small class="field-help">Selon l'hypothèse pédagogique retenue ici.</small></div>
+          </div>
+          <div class="assumption"><span class="assumption-ico">i</span><span><b>Convention de calcul :</b> base commerciale de 360 jours. Les jours de banque peuvent être ajustés individuellement pour chaque effet. La TVA est appliquée aux commissions fixes de service, conformément à la distinction présentée dans le support de cours.</span></div>
+        </section>
+
+        <section class="effects-header">
+          <div class="section-title">
+            <div><div class="stage-heading"><span class="stage-number">02</span><span class="section-kicker">ÉTAPE 02 · SAISIE</span></div><h2>Effets remis à l'escompte</h2><p class="stage-description">Ajoutez une ligne par effet : référence, échéance, valeur nominale et frais éventuels.</p></div>
+            <div class="heading-actions">
+              <button class="btn btn-light" id="clearEffects">Vider</button>
+              <button class="btn btn-primary" id="addEffect">＋ Ajouter un effet</button>
+            </div>
+          </div>
+          <div class="panel table-panel">
+            <div class="table-scroll">
+              <table class="effects-table">
+                <thead><tr><th>Référence / Client</th><th>Date d'échéance</th><th>Valeur nominale</th><th>J. banque</th><th>Commission fixe</th><th></th></tr></thead>
+                <tbody id="effectsBody"></tbody>
+              </table>
+            </div>
+            <div class="table-bottom"><span id="effectCount">Aucun effet ajouté</span><button class="inline-link" id="loadExample">↗ Charger un exemple de démonstration</button></div>
+          </div>
+        </section>
+
+        <div class="calc-row">
+          <div><strong>Tout est prêt pour le calcul ?</strong><small>Le moteur Python calcule chaque effet séparément puis consolide les agios.</small></div>
+          <button class="btn btn-primary" id="calculateBtn" disabled>Initialisation Python…　→</button>
+        </div>
+        <div class="error-box hidden" id="errorBox" role="alert"></div>
+
+        <section class="panel result-panel" id="results">
+          <div class="result-head">
+            <div><div class="stage-heading"><span class="stage-number">03</span><span class="section-kicker">ÉTAPE 03 · RÉSULTATS</span></div><h3>Détail du bordereau calculé</h3><p class="result-hint">Cliquez sur un montant ou un nombre pour afficher sa formule et son application numérique (A.N.). Faites défiler le tableau horizontalement pour parcourir toutes les colonnes.</p></div>
+            <div class="result-head-actions"><button class="btn btn-light" id="exportCsv" disabled>↓ Exporter CSV</button><button class="btn btn-soft" id="printBtn" disabled>Imprimer / PDF</button></div>
+          </div>
+          <div class="table-scroll" id="resultTableWrap"><div class="empty-result">Les résultats détaillés apparaîtront ici après le calcul du bordereau.</div></div>
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="net-card">
+          <div class="net-card-top"><div class="net-card-label">MONTANT NET À RECEVOIR</div><span class="net-card-icon">↗</span></div>
+          <div class="net-number" id="netValue">— <small>DT</small></div>
+          <div class="net-card-caption">Somme créditée après retenue des agios</div>
+          <div class="net-status"><i></i><span id="netStatus">En attente de calcul</span></div>
+        </section>
+
+        <section class="breakdown">
+          <div class="breakdown-head"><strong>Composition des agios</strong><span id="agioShare">—</span></div>
+          <div class="break-row"><div class="break-label"><span>Escompte</span><b id="sumDiscount">— DT</b></div><div class="bar"><i id="barDiscount"></i></div></div>
+          <div class="break-row"><div class="break-label"><span>Commission liée au temps</span><b id="sumTime">— DT</b></div><div class="bar"><i id="barTime"></i></div></div>
+          <div class="break-row"><div class="break-label"><span>Commission proportionnelle</span><b id="sumProp">— DT</b></div><div class="bar"><i id="barProp"></i></div></div>
+          <div class="break-row"><div class="break-label"><span>Commissions fixes</span><b id="sumFixed">— DT</b></div><div class="bar"><i id="barFixed"></i></div></div>
+          <div class="break-row"><div class="break-label"><span>TVA</span><b id="sumVat">— DT</b></div><div class="bar"><i id="barVat"></i></div></div>
+          <div class="break-total"><span>Total des agios</span><b id="sumAgios">— DT</b></div>
+        </section>
+
+        <section class="side-details">
+          <h4>Indicateurs complémentaires</h4>
+          <div class="detail-line"><span>Valeur nominale cumulée</span><b id="sumNominal">— DT</b></div>
+          <div class="detail-line"><span>Nombre d'effets</span><b id="sumEffects">—</b></div>
+          <div class="detail-line"><span>Durée moyenne pondérée</span><b id="avgDuration">— jours</b></div>
+          <div class="detail-line"><span>Taux réel · TVA non récupérable</span><b id="realRate">—</b></div>
+          <div class="detail-line"><span>Taux réel HT · TVA récupérable</span><b id="realRateHT">—</b></div>
+          <div class="detail-line"><span>Taux réel HT · sans jours de banque</span><b id="realRateHTDays">—</b></div>
+        </section>
+
+      </aside>
+    </section>
+
+    <section class="method-section" id="method">
+      <div class="section-title"><div><div class="section-kicker">REPÈRES DE COURS</div><h2>Comprendre le calcul</h2></div><div class="section-sub">Méthode des intérêts simples</div></div>
+      <div class="method-grid">
+        <article class="formula-card"><div class="formula-number">01 / ESCOMPTE COMMERCIAL</div><h3>Intérêt retenu par la banque</h3><div class="formula">e = C × t × (n + nB)<br>──────────────<br>36 000</div><p>C : valeur nominale · t : taux annuel en % · n : nombre de jours jusqu'à l'échéance · nB : jours de banque.</p></article>
+        <article class="formula-card"><div class="formula-number">02 / AGIOS</div><h3>Coût total de l'opération</h3><div class="formula">Agios = Escompte<br>+ Commissions + TVA</div><p>Les commissions peuvent être liées au temps, proportionnelles à la valeur nominale ou fixes. La TVA dépend des commissions assujetties.</p></article>
+        <article class="formula-card"><div class="formula-number">03 / VALEUR NETTE</div><h3>Somme effectivement reçue</h3><div class="formula">Net = Σ Valeurs nominales<br>− Agios</div><p>Le montant net du bordereau correspond à la somme des valeurs nominales diminuée de toutes les retenues.</p></article>
+      </div>
+      <p class="method-footnote">Le taux réel affiché est un indicateur pédagogique estimatif annualisé sur 365 jours à partir de la durée moyenne pondérée par les valeurs nominales. Les taux, frais fixes et modalités d'assujettissement à la TVA doivent être adaptés aux données de l'exercice donné par l'enseignant.</p>
+    </section>
+
+
+    <section class="guide-section">
+      <div class="section-title">
+        <div><div class="section-kicker">MODE D'UTILISATION</div><h2>Votre bordereau, étape par étape</h2></div>
+        <div class="section-sub">Trois actions pour obtenir le net à recevoir</div>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card"><div class="guide-card-top"><span class="guide-no">01</span><span class="guide-tag">PRÉPARER</span></div><h3>Régler les paramètres</h3><p>Indiquez la date de remise, le taux d'escompte et les commissions prévues. Les jours de banque par défaut peuvent être remplacés sur chaque ligne.</p></article>
+        <article class="guide-card"><div class="guide-card-top"><span class="guide-no">02</span><span class="guide-tag">RENSEIGNER</span></div><h3>Ajouter les effets</h3><p>Pour chaque traite, renseignez sa date d'échéance et sa valeur nominale. Vous pouvez ajouter autant d'effets que nécessaire ou charger un exemple.</p></article>
+        <article class="guide-card"><div class="guide-card-top"><span class="guide-no">03</span><span class="guide-tag">COMPRENDRE</span></div><h3>Analyser les résultats</h3><p>Calculez le bordereau, consultez les agios et le montant net, puis cliquez sur une valeur du tableau pour consulter la formule et son application numérique.</p></article>
+      </div>
+    </section>
+
+    <footer class="footer"><b>ESCOMPTE FINANCE LAB</b><span>Projet pédagogique · Intérêts simples</span><span>Interface HTML/CSS · Calculs Python</span></footer>
+  </main>
+</div>
+<div class="explain-overlay hidden" id="explainOverlay" role="dialog" aria-modal="true" aria-labelledby="explainTitle">
+  <section class="explain-modal">
+    <header class="explain-header">
+      <div><div class="section-kicker">DÉTAIL DU CALCUL · APPLICATION NUMÉRIQUE</div><h2 id="explainTitle">Explication du résultat</h2></div>
+      <button class="explain-close" id="closeExplain" type="button" aria-label="Fermer">×</button>
+    </header>
+    <div class="explain-body" id="explainBody"></div>
+    <footer class="explain-footer"><span><i></i> Calcul effectué par le moteur Python</span><button class="btn btn-primary" id="doneExplain" type="button">J'ai compris</button></footer>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+<script id="python-source" type="text/plain">
+# Moteur de calcul financier — Escompte Finance Lab — version finale
+# Ce fichier est chargé dans le navigateur et exécuté par Pyodide.
+# Il s'agit bien de Python ; aucun serveur Flask n'est requis.
+
+import json
+from datetime import date
+
+def calculate(payload_json):
+    payload = json.loads(payload_json)
+    remise = date.fromisoformat(payload["discount_date"])
+    t_escompte = float(payload.get("discount_rate", 0))
+    t_temps = float(payload.get("time_rate", 0))
+    t_proportionnel = float(payload.get("proportional_rate", 0))
+    tva_rate = float(payload.get("vat_rate", 0))
+    jours_banque_defaut = int(payload.get("bank_days", 0))
+
+    if min(t_escompte, t_temps, t_proportionnel, tva_rate) < 0 or jours_banque_defaut < 0:
+        raise ValueError("Les taux et les jours de banque doivent être positifs ou nuls.")
+
+    rows = []
+    total_nominal = total_escompte = total_temps = 0.0
+    total_proportionnel = total_fixe = total_tva = 0.0
+    somme_nominal_duree = somme_nominal_jours = 0.0
+    somme_net_ht_duree = somme_net_ht_jours = 0.0
+
+    for i, effet in enumerate(payload.get("effects", []), start=1):
+        try:
+            echeance = date.fromisoformat(effet["maturity"])
+            nominal = float(effet["nominal"])
+        except (KeyError, ValueError, TypeError):
+            raise ValueError(f"Effet {i} : vérifiez la date d'échéance et la valeur nominale.")
+        jours_banque = int(effet["bank_days"]) if str(effet.get("bank_days", "")).strip() else jours_banque_defaut
+        fixe = float(effet.get("fixed_fee") or 0)
+        if nominal <= 0:
+            raise ValueError(f"Effet {i} : la valeur nominale doit être supérieure à zéro.")
+        if jours_banque < 0 or fixe < 0:
+            raise ValueError(f"Effet {i} : les jours de banque et frais fixes ne peuvent pas être négatifs.")
+
+        jours = (echeance - remise).days
+        if jours < 0:
+            raise ValueError(f"Effet {i} : l'échéance ne peut pas être antérieure à la date de remise.")
+        duree = jours + jours_banque
+
+        escompte = nominal * t_escompte * duree / 36000
+        commission_temps = nominal * t_temps * duree / 36000
+        commission_prop = nominal * t_proportionnel / 100
+        tva = fixe * tva_rate / 100
+        commissions = commission_temps + commission_prop + fixe
+        agios = escompte + commissions + tva
+        net_effet = nominal - agios
+
+        rows.append({
+            "number": i,
+            "reference": effet.get("reference") or f"Effet {i}",
+            "debtor": effet.get("debtor") or "—",
+            "maturity": echeance.strftime("%d/%m/%Y"),
+            "nominal": round(nominal, 3),
+            "days": jours,
+            "bank_days": jours_banque,
+            "duration": duree,
+            "discount": round(escompte, 3),
+            "time_commission": round(commission_temps, 3),
+            "proportional_commission": round(commission_prop, 3),
+            "fixed_fee": round(fixe, 3),
+            "vat": round(tva, 3),
+            "agios": round(agios, 3),
+            "net": round(net_effet, 3)
+        })
+        total_nominal += nominal
+        total_escompte += escompte
+        total_temps += commission_temps
+        total_proportionnel += commission_prop
+        total_fixe += fixe
+        total_tva += tva
+        somme_nominal_duree += nominal * duree
+        somme_nominal_jours += nominal * jours
+        net_ht_effet = nominal - (agios - tva)
+        somme_net_ht_duree += net_ht_effet * duree
+        somme_net_ht_jours += net_ht_effet * jours
+
+    if not rows:
+        raise ValueError("Ajoutez au moins un effet au bordereau.")
+
+    agios_total = total_escompte + total_temps + total_proportionnel + total_fixe + total_tva
+    net_total = total_nominal - agios_total
+    duree_moyenne = somme_nominal_duree / total_nominal if total_nominal else 0
+    taux_reel = agios_total * 36500 / (net_total * duree_moyenne) if net_total > 0 and duree_moyenne > 0 else None
+    # Taux réel HT (TVA récupérable), formule du TD : Σ agios HT × 365 / Σ (net HT de chaque effet × durée)
+    agios_ht = agios_total - total_tva
+    def taux_ht(s):
+        return round(agios_ht * 36500 / s, 3) if s > 0 else None
+    return json.dumps({
+        "rows": rows,
+        "total_nominal": round(total_nominal, 3),
+        "total_discount": round(total_escompte, 3),
+        "total_time": round(total_temps, 3),
+        "total_proportional": round(total_proportionnel, 3),
+        "total_fixed": round(total_fixe, 3),
+        "vat": round(total_tva, 3),
+        "agios": round(agios_total, 3),
+        "net": round(net_total, 3),
+        "average_duration": round(duree_moyenne, 2),
+        "real_rate": round(taux_reel, 3) if taux_reel is not None else None,
+        "real_rate_ht": taux_ht(somme_net_ht_duree),
+        "real_rate_ht_days": taux_ht(somme_net_ht_jours)
+    }, ensure_ascii=False)
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+let pyodide = null;
+let lastResult = null;
+let lastPayload = null;
+let toastTimer = null;
+
+const money = n => new Intl.NumberFormat("fr-FR",{minimumFractionDigits:3,maximumFractionDigits:3}).format(n);
+const percent = n => new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+function localISO(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;}
+function plusDays(days){const d=new Date();d.setDate(d.getDate()+days);return localISO(d);}
+function showToast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300);}
+function showError(msg){$("errorBox").textContent=msg;$("errorBox").classList.remove("hidden");}
+function clearError(){$("errorBox").classList.add("hidden");$("errorBox").textContent="";}
+
+function addEffect(data={}){
+ const tr=document.createElement("tr");
+ tr.innerHTML=`
+ <td><input class="effect-input ref" data-key="reference" aria-label="Référence de l'effet" placeholder="TR-001" value="${escapeAttr(data.reference||"")}"><input class="effect-input client" data-key="debtor" aria-label="Nom du client" placeholder="Nom du client" value="${escapeAttr(data.debtor||"")}"></td>
+ <td><input class="effect-input" data-key="maturity" type="date" aria-label="Date d'échéance" value="${escapeAttr(data.maturity||"")}"></td>
+ <td><input class="effect-input amount" data-key="nominal" type="number" min="0.001" step="0.001" aria-label="Valeur nominale" placeholder="0,000" value="${data.nominal??""}"></td>
+ <td><input class="effect-input" data-key="bank_days" type="number" min="0" step="1" aria-label="Jours de banque, vide pour la valeur par défaut" placeholder="Défaut" value="${data.bank_days??""}"></td>
+ <td><input class="effect-input" data-key="fixed_fee" type="number" min="0" step="0.001" aria-label="Commission fixe" placeholder="0,000" value="${data.fixed_fee??0}"></td>
+ <td><button class="remove-effect" type="button" aria-label="Supprimer cet effet" title="Supprimer">×</button></td>`;
+ tr.querySelector(".remove-effect").addEventListener("click",()=>{tr.remove();updateCounts();invalidateResults();});
+ tr.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",()=>invalidateResults()));
+ $("effectsBody").appendChild(tr);updateCounts();invalidateResults();
+}
+function escapeAttr(s){return String(s).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");}
+function updateCounts(){
+ const count=$("effectsBody").querySelectorAll("tr").length;
+ $("effectCount").textContent=count?`${count} effet${count>1?"s":""} saisi${count>1?"s":""}`:"Aucun effet ajouté";
+ $("kpiCount").innerHTML=`${count} <small>effet(s)</small>`;
+}
+function collectPayload(){
+ const effects=[...$("effectsBody").querySelectorAll("tr")].map(tr=>{
+  const item={};tr.querySelectorAll("[data-key]").forEach(el=>item[el.dataset.key]=el.value);return item;
+ });
+ return {
+  discount_date:$("discountDate").value,
+  discount_rate:$("discountRate").value,
+  bank_days:$("bankDays").value,
+  time_rate:$("timeRate").value,
+  proportional_rate:$("proportionalRate").value,
+  vat_rate:$("vatRate").value,
+  effects
+ };
+}
+function invalidateResults(){
+ // Les résultats ne sont pas effacés afin de conserver la dernière simulation, mais sont signalés comme à recalculer.
+ if(lastResult){$("netStatus").textContent="Paramètres modifiés · recalcul requis";$("netStatus").style.color="#ffdca8";}
+}
+function setBar(id,value,total){
+ const pct=total>0?Math.max(0,Math.min(100,value/total*100)):0;
+ $(id).style.width=pct.toFixed(1)+"%";
+}
+function valueButton(value, key, rowIndex){
+ return `<button type="button" class="calc-value" data-detail="${key}" data-row="${rowIndex}" title="Afficher la formule et l'application numérique">${["days","bank_days","duration"].includes(key)?String(value):key==="average_duration"?percent(value):money(value)}</button>`;
+}
+function renderResults(r){
+ $("netValue").innerHTML=`${money(r.net)} <small>DT</small>`;
+ $("netStatus").textContent=r.net>=0?"Simulation calculée":"Net négatif : vérifiez les données";
+ $("netStatus").style.color="";
+ $("sumDiscount").textContent=money(r.total_discount)+" DT";
+ $("sumTime").textContent=money(r.total_time)+" DT";
+ $("sumProp").textContent=money(r.total_proportional)+" DT";
+ $("sumFixed").textContent=money(r.total_fixed)+" DT";
+ $("sumVat").textContent=money(r.vat)+" DT";
+ $("sumAgios").textContent=money(r.agios)+" DT";
+ $("sumNominal").textContent=money(r.total_nominal)+" DT";
+ $("sumEffects").textContent=String(r.rows.length);
+ $("avgDuration").textContent=percent(r.average_duration)+" jours";
+ $("realRate").textContent=r.real_rate===null?"—":percent(r.real_rate)+" %";
+ const pc=v=>v===null?"—":percent(v)+" %";$("realRateHT").textContent=pc(r.real_rate_ht);$("realRateHTDays").textContent=pc(r.real_rate_ht_days);
+ $("kpiNominal").innerHTML=`${money(r.total_nominal)} <small>DT</small>`;
+ $("kpiAgios").innerHTML=`${money(r.agios)} <small>DT</small>`;
+ $("kpiRate").innerHTML=`${r.real_rate===null?"—":percent(r.real_rate)} <small>%</small>`;
+ $("agioShare").textContent=r.total_nominal>0?percent(r.agios/r.total_nominal*100)+" % du nominal":"—";
+ setBar("barDiscount",r.total_discount,r.agios);setBar("barTime",r.total_time,r.agios);
+ setBar("barProp",r.total_proportional,r.agios);setBar("barFixed",r.total_fixed,r.agios);setBar("barVat",r.vat,r.agios);
+
+ const rows=r.rows.map((x,i)=>`<tr>
+  <td><strong>${escapeHtml(x.reference)}</strong><br><span style="font-size:11px;color:#66738a">${escapeHtml(x.debtor)}</span></td>
+  <td>${x.maturity}</td>
+  <td>${valueButton(x.nominal,"nominal",i)}</td>
+  <td>${valueButton(x.days,"days",i)}</td>
+  <td>${valueButton(x.bank_days,"bank_days",i)}</td>
+  <td>${valueButton(x.duration,"duration",i)}</td>
+  <td>${valueButton(x.discount,"discount",i)}</td>
+  <td>${valueButton(x.time_commission,"time_commission",i)}</td>
+  <td>${valueButton(x.proportional_commission,"proportional_commission",i)}</td>
+  <td>${valueButton(x.fixed_fee,"fixed_fee",i)}</td>
+  <td>${valueButton(x.vat,"vat",i)}</td>
+  <td>${valueButton(x.agios,"agios",i)}</td>
+  <td><strong>${valueButton(x.net,"net",i)}</strong></td>
+ </tr>`).join("");
+
+ const totalCommission=r.total_time+r.total_proportional+r.total_fixed;
+ $("resultTableWrap").innerHTML=`<table class="result-table">
+ <thead><tr><th>Effet / Client</th><th>Échéance</th><th>Nominal</th><th>Jours n</th><th>J. banque</th><th>Durée N</th><th>Escompte</th><th>Com. temps</th><th>Com. prop.</th><th>Com. fixe</th><th>TVA</th><th>Agios</th><th>Net effet</th></tr></thead>
+ <tbody>${rows}
+ <tr class="result-total">
+  <td colspan="2">TOTAL DU BORDEREAU</td>
+  <td>${valueButton(r.total_nominal,"total_nominal","total")}</td>
+  <td>—</td><td>—</td>
+  <td>${valueButton(r.average_duration,"average_duration","total")}</td>
+  <td>${valueButton(r.total_discount,"total_discount","total")}</td>
+  <td>${valueButton(r.total_time,"total_time","total")}</td>
+  <td>${valueButton(r.total_proportional,"total_proportional","total")}</td>
+  <td>${valueButton(r.total_fixed,"total_fixed","total")}</td>
+  <td>${valueButton(r.vat,"total_vat","total")}</td>
+  <td>${valueButton(r.agios,"total_agios","total")}</td>
+  <td>${valueButton(r.net,"total_net","total")}</td>
+ </tr></tbody></table>`;
+ $("exportCsv").disabled=false;$("printBtn").disabled=false;
+}
+function escapeHtml(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
+
+function daysBetweenISO(startISO,endISO){
+ const [sy,sm,sd]=startISO.split("-").map(Number);
+ const [ey,em,ed]=endISO.split("-").map(Number);
+ return Math.round((Date.UTC(ey,em-1,ed)-Date.UTC(sy,sm-1,sd))/86400000);
+}
+function explainData(key,rowIndex){
+ const total=rowIndex==="total";
+ const row=total?null:lastResult.rows[Number(rowIndex)];
+ const p=lastPayload;
+ const C=row?row.nominal:null;
+ const t=Number(p.discount_rate);
+ const tc=Number(p.time_rate);
+ const tp=Number(p.proportional_rate);
+ const tv=Number(p.vat_rate);
+ const n=row?row.days:null;
+ const nb=row?row.bank_days:null;
+ const N=row?row.duration:null;
+ const fmt=v=>money(v);
+ const dt=(s)=>{const [y,m,d]=s.split("-");return `${d}/${m}/${y}`;};
+
+ if(total){
+  const specs={
+   total_nominal:{title:"Valeur nominale totale",formula:"Cₜ = C₁ + C₂ + … + Cₘ",an:`Cₜ = ${rjoin(lastResult.rows.map(x=>fmt(x.nominal)))} = ${fmt(lastResult.total_nominal)} DT`,result:lastResult.total_nominal,note:"On additionne les valeurs nominales de tous les effets remis à l'escompte."},
+   average_duration:{title:"Durée moyenne pondérée",formula:"N̄ = Σ(Cᵢ × Nᵢ) / ΣCᵢ",an:`N̄ = (${lastResult.rows.map(x=>`${fmt(x.nominal)} × ${x.duration}`).join(" + ")}) / ${fmt(lastResult.total_nominal)} = ${percent(lastResult.average_duration)} jours`,result:percent(lastResult.average_duration)+" jours",note:"La durée moyenne est pondérée par les valeurs nominales : un effet de montant plus élevé pèse davantage dans la moyenne."},
+   total_discount:{title:"Total des escomptes",formula:"Eₜ = e₁ + e₂ + … + eₘ",an:`Eₜ = ${rjoin(lastResult.rows.map(x=>fmt(x.discount)))} = ${fmt(lastResult.total_discount)} DT`,result:lastResult.total_discount,note:"Le total correspond à la somme des escomptes calculés séparément pour chaque effet."},
+   total_time:{title:"Total des commissions liées au temps",formula:"Cₜₑₘₚₛ = Σ [Cᵢ × tₜ × Nᵢ / 36 000]",an:`Cₜₑₘₚₛ = ${rjoin(lastResult.rows.map(x=>fmt(x.time_commission)))} = ${fmt(lastResult.total_time)} DT`,result:lastResult.total_time,note:`Le taux de commission liée au temps saisi est de ${percent(tc)} %.`},
+   total_proportional:{title:"Total des commissions proportionnelles",formula:"Cₚ = Σ [Cᵢ × tₚ / 100]",an:`Cₚ = ${rjoin(lastResult.rows.map(x=>fmt(x.proportional_commission)))} = ${fmt(lastResult.total_proportional)} DT`,result:lastResult.total_proportional,note:`Le taux de commission proportionnelle saisi est de ${percent(tp)} %.`},
+   total_fixed:{title:"Total des commissions fixes",formula:"C𝒻 = F₁ + F₂ + … + Fₘ",an:`C𝒻 = ${rjoin(lastResult.rows.map(x=>fmt(x.fixed_fee)))} = ${fmt(lastResult.total_fixed)} DT`,result:lastResult.total_fixed,note:"Les commissions fixes sont saisies effet par effet dans le tableau initial."},
+   total_vat:{title:"TVA totale",formula:"TVAₜ = Σ(Fᵢ × taux TVA / 100)",an:`TVAₜ = ${rjoin(lastResult.rows.map(x=>fmt(x.vat)))} = ${fmt(lastResult.vat)} DT`,result:lastResult.vat,note:`Dans cette simulation, la TVA est calculée sur les commissions fixes uniquement, au taux indiqué de ${percent(tv)} %.`},
+   total_agios:{title:"Total des agios",formula:"A = Eₜ + Cₜₑₘₚₛ + Cₚ + C𝒻 + TVAₜ",an:`A = ${fmt(lastResult.total_discount)} + ${fmt(lastResult.total_time)} + ${fmt(lastResult.total_proportional)} + ${fmt(lastResult.total_fixed)} + ${fmt(lastResult.vat)} = ${fmt(lastResult.agios)} DT`,result:lastResult.agios,note:"Les agios représentent toutes les retenues appliquées au bordereau : escompte, commissions et TVA."},
+   total_net:{title:"Montant net total à recevoir",formula:"Vₙₑₜ = Cₜ − A",an:`Vₙₑₜ = ${fmt(lastResult.total_nominal)} − ${fmt(lastResult.agios)} = ${fmt(lastResult.net)} DT`,result:lastResult.net,note:"C'est le montant qui sera crédité après déduction des agios."}
+  };
+  return specs[key];
+ }
+ const label=`${row.reference} · ${row.debtor}`;
+ const specs={
+  nominal:{title:"Valeur nominale",formula:"C = valeur portée sur l'effet de commerce",an:`C = ${fmt(C)} DT (valeur saisie dans le formulaire)`,result:C,note:"La valeur nominale est inscrite sur l'effet. Elle constitue la base du calcul de l'escompte."},
+  days:{title:"Nombre de jours jusqu'à l'échéance",formula:"n = Date d'échéance − Date de remise",an:`n = ${dt(p.discount_date)} → ${row.maturity} = ${n} jours`,result:`${n} jours`,note:"Le nombre de jours est calculé entre la date de remise à l'escompte et la date d'échéance de l'effet."},
+  bank_days:{title:"Jours de banque",formula:"nB = jours de banque retenus pour l'effet",an:`nB = ${nb} jour(s)`,result:`${nb} jours`,note:"Les jours de banque sont ajoutés à la durée de l'escompte. La valeur utilisée est celle saisie sur la ligne, ou le paramètre par défaut si le champ est vide."},
+  duration:{title:"Durée totale d'escompte",formula:"N = n + nB",an:`N = ${n} + ${nb} = ${N} jours`,result:`${N} jours`,note:"La durée retenue pour calculer l'escompte inclut les jours entre la remise et l'échéance ainsi que les jours de banque."},
+  discount:{title:"Escompte commercial",formula:"e = C × t × (n + nB) / 36 000",an:`e = ${fmt(C)} × ${percent(t)} × (${n} + ${nb}) / 36 000\n e = ${fmt(C)} × ${percent(t)} × ${N} / 36 000 = ${fmt(row.discount)} DT`,result:row.discount,note:"Il s'agit de l'intérêt simple retenu par la banque avant l'échéance. La base annuelle commerciale utilisée dans le cours est de 360 jours."},
+  time_commission:{title:"Commission liée au temps",formula:"Ctemps = C × tc × (n + nB) / 36 000",an:`Ctemps = ${fmt(C)} × ${percent(tc)} × (${n} + ${nb}) / 36 000\nCtemps = ${fmt(row.time_commission)} DT`,result:row.time_commission,note:"Cette commission varie selon la valeur nominale et la durée. Le taux correspondant est paramétrable dans la zone des paramètres."},
+  proportional_commission:{title:"Commission proportionnelle",formula:"Cp = C × tp / 100",an:`Cp = ${fmt(C)} × ${percent(tp)} / 100 = ${fmt(row.proportional_commission)} DT`,result:row.proportional_commission,note:"Cette commission est calculée en fonction de la valeur nominale de l'effet, au taux proportionnel saisi."},
+  fixed_fee:{title:"Commission fixe",formula:"Cf = montant fixe saisi pour l'effet",an:`Cf = ${fmt(row.fixed_fee)} DT (valeur saisie dans la ligne de l'effet)`,result:row.fixed_fee,note:"Il s'agit d'un montant fixe renseigné manuellement dans le bordereau, et non d'un intérêt calculé sur une durée."},
+  vat:{title:"TVA sur commission fixe",formula:"TVA = Cf × taux TVA / 100",an:`TVA = ${fmt(row.fixed_fee)} × ${percent(tv)} / 100 = ${fmt(row.vat)} DT`,result:row.vat,note:"Hypothèse de cette interface : la TVA est appliquée à la commission fixe de service, conformément au paramétrage affiché. Si l'énoncé précise une autre assiette de TVA, cette règle est à adapter."},
+  agios:{title:"Agios de l'effet",formula:"A = e + Ctemps + Cp + Cf + TVA",an:`A = ${fmt(row.discount)} + ${fmt(row.time_commission)} + ${fmt(row.proportional_commission)} + ${fmt(row.fixed_fee)} + ${fmt(row.vat)} = ${fmt(row.agios)} DT`,result:row.agios,note:"Les agios sont la retenue totale effectuée par la banque sur cet effet."},
+  net:{title:"Valeur nette de l'effet",formula:"Vnet = C − A",an:`Vnet = ${fmt(C)} − ${fmt(row.agios)} = ${fmt(row.net)} DT`,result:row.net,note:"La valeur nette est le montant correspondant à l'effet après déduction des agios."}
+ };
+ return {...specs[key],context:label};
+}
+function rjoin(values){return values.join(" + ");}
+function openExplanation(key,rowIndex){
+ if(!lastResult||!lastPayload)return;
+ const d=explainData(key,rowIndex);
+ if(!d)return;
+ const row=rowIndex==="total"?null:lastResult.rows[Number(rowIndex)];
+ const ctx=d.context||(row?`${row.reference} · ${row.debtor}`:"Synthèse du bordereau");
+ $("explainTitle").textContent=d.title;
+ $("explainBody").innerHTML=`
+  <div class="explain-context"><i></i>${escapeHtml(ctx)}</div>
+  <div class="explain-block"><div class="explain-label">FORMULE UTILISÉE</div><div class="explain-formula">${escapeHtml(d.formula)}</div></div>
+  <div class="explain-block"><div class="explain-label">APPLICATION NUMÉRIQUE (A.N.)</div><div class="explain-an">${escapeHtml(d.an)}</div></div>
+  <div class="explain-result"><span>RÉSULTAT OBTENU</span><strong>${typeof d.result==="number"?money(d.result)+" DT":escapeHtml(String(d.result))}</strong></div>
+  <p class="explain-note">${escapeHtml(d.note)}</p>`;
+ $("explainOverlay").classList.remove("hidden");
+ $("closeExplain").focus();
+}
+function closeExplanation(){$("explainOverlay").classList.add("hidden");}
+$("resultTableWrap").addEventListener("click",event=>{
+ const button=event.target.closest("[data-detail]");
+ if(button)openExplanation(button.dataset.detail,button.dataset.row);
+});
+$("closeExplain").addEventListener("click",closeExplanation);
+$("doneExplain").addEventListener("click",closeExplanation);
+$("explainOverlay").addEventListener("click",event=>{if(event.target===$("explainOverlay"))closeExplanation();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeExplanation();});
+
+async function bootPython(){
+ try{
+  if(typeof loadPyodide!=="function")throw new Error("Bibliothèque Python indisponible");
+  pyodide=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.29.3/full/"});
+  await pyodide.runPythonAsync($("python-source").textContent);
+  $("engineState").classList.add("ready");$("engineStatus").textContent="Moteur Python opérationnel";
+  $("calculateBtn").disabled=false;$("calculateBtn").textContent="Calculer le bordereau　→";
+  showToast("Le moteur Python est prêt.");
+ }catch(e){
+  $("engineStatus").textContent="Moteur Python indisponible";
+  $("calculateBtn").disabled=true;
+  showError("Impossible de charger le moteur Python. Vérifiez votre connexion Internet puis actualisez la page.");
+ }
+}
+async function calculate(){
+ clearError();
+ if(!pyodide){showError("Le moteur Python n'est pas encore prêt.");return;}
+ const payload=collectPayload();
+ if(!payload.discount_date){showError("Veuillez choisir la date de remise à l'escompte.");return;}
+ if(!payload.effects.length){showError("Ajoutez au moins un effet au bordereau.");return;}
+ for(let i=0;i<payload.effects.length;i++){
+  const e=payload.effects[i];
+  if(!e.maturity||!e.nominal){showError(`Effet ${i+1} : renseignez la date d'échéance et la valeur nominale.`);return;}
+ }
+ const btn=$("calculateBtn");btn.disabled=true;btn.textContent="Calcul en cours…";
+ try{
+  pyodide.globals.set("payload_json",JSON.stringify(payload));
+  const raw=await pyodide.runPythonAsync("calculate(payload_json)");
+  lastResult=JSON.parse(raw);lastPayload=payload;renderResults(lastResult);showToast("Bordereau calculé avec succès.");
+ }catch(e){showError(e.message||"Une erreur est survenue lors du calcul.");}
+ finally{btn.disabled=false;btn.textContent="Calculer le bordereau　→";}
+}
+function loadDemo(){
+ // Exemple du cours (CH02, bordereau d'escompte) : net attendu 4 432,790 DT, agios 67,210 DT
+ $("effectsBody").innerHTML="";
+ $("discountDate").value="2026-04-25";
+ $("discountRate").value="9.5";$("bankDays").value="1";$("timeRate").value="0.5";
+ $("proportionalRate").value="0";$("vatRate").value="18";
+ addEffect({reference:"Effet 1",debtor:"Tunis · BIAT",maturity:"2026-05-14",nominal:810,bank_days:"",fixed_fee:1});
+ addEffect({reference:"Effet 2",debtor:"Gabès · STB",maturity:"2026-06-23",nominal:954,bank_days:"",fixed_fee:1.2});
+ addEffect({reference:"Effet 3",debtor:"Gabès · BIAT",maturity:"2026-05-19",nominal:936,bank_days:"",fixed_fee:0.5});
+ addEffect({reference:"Effet 4",debtor:"Sfax · BNA",maturity:"2026-07-03",nominal:1800,bank_days:"",fixed_fee:1.8});
+ clearError();showToast("Exemple du cours chargé : net attendu 4 432,790 DT.");
+ calculate();
+}
+function clearEffects(){
+ $("effectsBody").innerHTML="";addEffect({});lastResult=null;lastPayload=null;closeExplanation();
+ $("netValue").innerHTML='— <small>DT</small>';$("netStatus").textContent="En attente de calcul";
+ $("kpiNominal").innerHTML='— <small>DT</small>';$("kpiAgios").innerHTML='— <small>DT</small>';$("kpiRate").innerHTML='— <small>%</small>';
+ $("sumDiscount").textContent="— DT";$("sumTime").textContent="— DT";$("sumProp").textContent="— DT";$("sumFixed").textContent="— DT";$("sumVat").textContent="— DT";$("sumAgios").textContent="— DT";$("sumNominal").textContent="— DT";$("sumEffects").textContent="—";$("avgDuration").textContent="— jours";$("realRate").textContent="—";$("realRateHT").textContent="—";$("realRateHTDays").textContent="—";$("agioShare").textContent="—";
+ ["barDiscount","barTime","barProp","barFixed","barVat"].forEach(id=>$(id).style.width="0");
+ $("resultTableWrap").innerHTML='<div class="empty-result">Les résultats détaillés apparaîtront ici après le calcul du bordereau.</div>';
+ $("exportCsv").disabled=true;$("printBtn").disabled=true;clearError();
+}
+function exportCsv(){
+ if(!lastResult)return;
+ const head=["N°","Référence","Client","Échéance","Valeur nominale (DT)","Jours jusqu'à échéance","Jours de banque","Durée totale","Escompte","Commission liée au temps","Commission proportionnelle","Commission fixe","TVA","Agios","Net effet"];
+ const rows=lastResult.rows.map(r=>[r.number,r.reference,r.debtor,r.maturity,r.nominal,r.days,r.bank_days,r.duration,r.discount,r.time_commission,r.proportional_commission,r.fixed_fee,r.vat,r.agios,r.net]);
+ rows.push(["","","","TOTAL",lastResult.total_nominal,"","","",lastResult.total_discount,lastResult.total_time,lastResult.total_proportional,lastResult.total_fixed,lastResult.vat,lastResult.agios,lastResult.net]);
+ const csv="\uFEFF"+[head,...rows].map(row=>row.map(x=>`"${String(x??"").replaceAll('"','""')}"`).join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="bordereau_escompte.csv";a.click();URL.revokeObjectURL(url);
+}
+$("addEffect").addEventListener("click",()=>addEffect());
+$("calculateBtn").addEventListener("click",calculate);
+$("loadExample").addEventListener("click",loadDemo);
+$("clearEffects").addEventListener("click",clearEffects);
+$("exportCsv").addEventListener("click",exportCsv);
+$("printBtn").addEventListener("click",()=>window.print());
+["discountDate","discountRate","bankDays","timeRate","proportionalRate","vatRate"].forEach(id=>$(id).addEventListener("input",invalidateResults));
+function setSidebarOpen(open){
+ document.body.classList.toggle("sidebar-open",open);
+ document.body.classList.toggle("sidebar-closed",!open);
+ const toggle=$("sidebarToggle");
+ toggle.setAttribute("aria-expanded",String(open));
+ toggle.setAttribute("aria-label",open?"Fermer le menu latéral":"Ouvrir le menu latéral");
+ toggle.title=open?"Fermer le menu":"Ouvrir le menu";
+ toggle.textContent=open?"×":"☰";
+}
+$("sidebarToggle").addEventListener("click",()=>{
+ setSidebarOpen(!document.body.classList.contains("sidebar-open"));
+});
+$("sidebarBackdrop").addEventListener("click",()=>setSidebarOpen(false));
+document.querySelectorAll(".nav-link").forEach(link=>{
+ link.addEventListener("click",()=>setSidebarOpen(false));
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape" && document.body.classList.contains("sidebar-open"))setSidebarOpen(false);
+});
+
+$("discountDate").value=localISO(new Date());
+addEffect({});
+bootPython();
+
+
+</script>
+</body>
+</html>
